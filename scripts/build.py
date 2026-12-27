@@ -1,6 +1,6 @@
 """Turn data.json + content.py + img/ into the finished site in _site/.
 Usage: python scripts/build.py [public address, e.g. https://name.github.io] [output folder]"""
-import html, json, pathlib, re, shutil, sys
+import hashlib, html, json, pathlib, re, shutil, sys
 from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -29,6 +29,7 @@ UI = {
     fail="Mesaj gönderilemedi. Tekrar dene ya da LinkedIn’den yaz.", note="Mesajlar bana Web3Forms üzerinden ulaşır.",
     months="Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()),
 }
+VER = hashlib.md5(((ROOT / "app.js").read_text("utf-8") + (ROOT / "style.css").read_text("utf-8") + CSS).encode()).hexdigest()[:8]  # makes browsers fetch changed files
 PERSON = {"@type": "Person", "name": NAME, "alternateName": "Oğuz Enver Uzan", "jobTitle": "Data Scientist", "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
           "address": {"@type": "PostalAddress", "addressLocality": "Warsaw", "addressCountry": "PL"}, "sameAs": [KAGGLE, LINKEDIN, MEDIUM]}
 esc = lambda s: html.escape(str(s), quote=True)
@@ -146,12 +147,12 @@ def page(slug, lang, title, desc, body, ld, image, both=True, home=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{up}style.css?{VER}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
 {body}
-<script src="{up}app.js"></script>
+<script src="{up}app.js?{VER}"></script>
 </body>
 </html>
 '''
@@ -206,13 +207,13 @@ def home(data, lang):
     body = f'''<header id="hero">
 <div class="in"><nav><a href="#work">{u["work"]}</a> <a href="#contact">{u["contact"]}</a> <a class="lang" href="{up}{path("", other(lang))}" hreflang="{other(lang)}" lang="{other(lang)}">{u["other"]}</a></nav></div>
 <div class="in intro">
-<img class="me" src="{up}img/{PHOTO}.jpg" srcset="{up}img/{PHOTO}-small.jpg 560w, {up}img/{PHOTO}.jpg 1200w" sizes="(max-width:760px) 78px, 270px" width="1200" height="1200" alt="{NAME}, {u["job"]}">
 <h1 aria-label="{NAME}">{" ".join(letters)}</h1>
 <p>{esc(u["bio"])}</p>
 <div class="links"><a href="{KAGGLE}">Kaggle</a> <a href="{LINKEDIN}">LinkedIn</a></div>
 </div>
 <svg id="climb" aria-hidden="true"><path id="land" fill="var(--bg)"/><path id="ridge" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle id="halo" r="20" fill="#ffd60a" opacity=".3"/><circle id="dot" r="9" fill="#ffd60a"/></svg>
 <div id="tag"><b>{data["rank"]}</b> <span>{u["rank"]}</span></div>
+<img class="me" id="me" draggable="false" src="{up}img/{PHOTO}.jpg" srcset="{up}img/{PHOTO}-small.jpg 560w, {up}img/{PHOTO}.jpg 1200w" sizes="160px" width="1200" height="1200" alt="{NAME}, {u["job"]}">
 </header>
 <main id="work" class="in">
 <div class="top"><h2>{u["work"]}<sup>{len(items)}</sup></h2><div id="filters" hidden>{chips}</div></div>
