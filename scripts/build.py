@@ -13,22 +13,23 @@ from PIL import Image, ImageDraw
 SITE = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith("http") else "http://localhost:8123").rstrip("/")
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "_site"
 NAME = "Oguz Enver Uzan"
+PHOTO = "oguz-enver-uzan"  # img/oguz-enver-uzan.jpg and -small.jpg
 KAGGLE, LINKEDIN, MEDIUM = "https://www.kaggle.com/oguzuzan", "https://www.linkedin.com/in/oguzenveruzan/", "https://medium.com/@oguzenveruzan"
 UI = {
- "en": dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle notebook rank", score="Kaggle score", new="New", bio=BIO, near="Similar projects",
+ "en": dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle notebook rank", score="Kaggle score", new="New", bio=BIO, job="data scientist in Warsaw", near="Similar projects",
     fresh="Projects and rank come from Kaggle. Last updated", open="Read the notebook on Kaggle", chart="Chart from the project notebook", locale="en-GB",
     all="All", vision="Vision", language="Language and audio", tabular="Tabular", experiment="Experiments", other="Türkçe",
     name="Your name", mail="Your email", msg="Message", send="Send message", sending="Sending…", sent="Thanks, your message is on its way. I’ll reply by email.",
     fail="That didn’t go through. Please try again, or write to me on LinkedIn.", note="Messages reach me through Web3Forms.",
     months="January February March April May June July August September October November December".split()),
- "tr": dict(work="Projeler", contact="İletişim", cta="Konuşalım", rank="Kaggle notebook sıralaması", score="Kaggle puanı", new="Yeni", bio=BIO_TR, near="Benzer projeler",
+ "tr": dict(work="Projeler", contact="İletişim", cta="Konuşalım", rank="Kaggle notebook sıralaması", score="Kaggle puanı", new="Yeni", bio=BIO_TR, job="veri bilimci, Varşova", near="Benzer projeler",
     fresh="Projeler ve sıralama Kaggle’dan gelir. Son güncelleme", open="Notebook’u Kaggle’da oku", chart="Proje notebook’undan grafik", locale="tr-TR",
     all="Tümü", vision="Görüntü", language="Dil ve ses", tabular="Tablo verisi", experiment="Deneyler", other="English",
     name="Adın", mail="E-posta adresin", msg="Mesajın", send="Mesajı gönder", sending="Gönderiliyor…", sent="Teşekkürler, mesajın yola çıktı. E-postayla cevap vereceğim.",
     fail="Mesaj gönderilemedi. Tekrar dene ya da LinkedIn’den yaz.", note="Mesajlar bana Web3Forms üzerinden ulaşır.",
     months="Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()),
 }
-PERSON = {"@type": "Person", "name": NAME, "alternateName": "Oğuz Enver Uzan", "jobTitle": "Data Scientist", "url": f"{SITE}/", "image": f"{SITE}/img/share/home.jpg", "description": BIO,
+PERSON = {"@type": "Person", "name": NAME, "alternateName": "Oğuz Enver Uzan", "jobTitle": "Data Scientist", "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
           "address": {"@type": "PostalAddress", "addressLocality": "Warsaw", "addressCountry": "PL"}, "sameAs": [KAGGLE, LINKEDIN, MEDIUM]}
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -205,6 +206,7 @@ def home(data, lang):
     body = f'''<header id="hero">
 <div class="in"><nav><a href="#work">{u["work"]}</a> <a href="#contact">{u["contact"]}</a> <a class="lang" href="{up}{path("", other(lang))}" hreflang="{other(lang)}" lang="{other(lang)}">{u["other"]}</a></nav></div>
 <div class="in intro">
+<img class="me" src="{up}img/{PHOTO}.jpg" srcset="{up}img/{PHOTO}-small.jpg 560w, {up}img/{PHOTO}.jpg 1200w" sizes="(max-width:760px) 78px, 270px" width="1200" height="1200" alt="{NAME}, {u["job"]}">
 <h1 aria-label="{NAME}">{" ".join(letters)}</h1>
 <p>{esc(u["bio"])}</p>
 <div class="links"><a href="{KAGGLE}">Kaggle</a> <a href="{LINKEDIN}">LinkedIn</a></div>
@@ -309,10 +311,10 @@ def main():
                 project(data, i, lang)
                 todo.append((n["slug"], n["updated"], len(langs(n)) == 2))
         for slug, mod, both in todo:
-            rows += f"<url><loc>{SITE}/{path(slug, lang)}</loc><lastmod>{mod}</lastmod>{alts(slug) if both else ''}</url>\n"
+            rows += f"<url><loc>{SITE}/{path(slug, lang)}</loc><lastmod>{mod}</lastmod>{alts(slug) if both else ''}{'' if slug else f'<image:image><image:loc>{SITE}/img/{PHOTO}.jpg</image:loc></image:image>'}</url>\n"
             count += 1
     (OUT / "404.html").write_text(LOST, encoding="utf-8", newline="\n")
-    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + rows + "</urlset>\n", encoding="utf-8")
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + rows + "</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     print(f"built {count} pages for {SITE}")
 
