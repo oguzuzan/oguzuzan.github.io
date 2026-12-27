@@ -13,7 +13,7 @@ BIO = "I’m a data scientist based in Warsaw. I build machine learning projects
 GOOGLE_VERIFICATION = "7DmFDHlLJ-QXVhw5Hz1QP_FOfVd2adiOCRtC9ad3N_w"
 
 # Contact form: access key from https://web3forms.com. It is meant to be public. Empty = no form on the site.
-FORM_KEY = ""
+FORM_KEY = "131770c8-0637-44a2-a9ac-968a42bce410"
 
 row = lambda f, y0, y1, xs, w: [[f, x, y0, x + w, y1] for x in xs]
 P = {
