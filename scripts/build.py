@@ -176,7 +176,7 @@ def form(u):
 def footer(u, extra=""):
     return f'''<footer id="contact"><div class="in">
 <h2>{u["cta"]}</h2>
-{form(u)}<div class="links"><a href="{LINKEDIN}">LinkedIn</a><a href="{KAGGLE}">Kaggle</a><a href="{MEDIUM}">Medium</a></div>
+{form(u)}<div class="links"><a href="{LINKEDIN}">LinkedIn</a> <a href="{KAGGLE}">Kaggle</a> <a href="{MEDIUM}">Medium</a></div>
 {extra}</div></footer>'''
 
 
@@ -203,14 +203,14 @@ def home(data, lang):
     chips = "".join(f'<button type="button" data-f="{g}" aria-pressed="{"true" if g == "all" else "false"}">{u[g]}</button>' for g in ["all", "vision", "language", "tabular", "experiment"])
     rank = json.dumps({"history": data["history"], "label": u["rank"], "locale": u["locale"]}, ensure_ascii=False)
     body = f'''<header id="hero">
-<div class="in"><nav><a href="#work">{u["work"]}</a><a href="#contact">{u["contact"]}</a><a class="lang" href="{up}{path("", other(lang))}" hreflang="{other(lang)}" lang="{other(lang)}">{u["other"]}</a></nav></div>
+<div class="in"><nav><a href="#work">{u["work"]}</a> <a href="#contact">{u["contact"]}</a> <a class="lang" href="{up}{path("", other(lang))}" hreflang="{other(lang)}" lang="{other(lang)}">{u["other"]}</a></nav></div>
 <div class="in intro">
-<h1 aria-label="{NAME}">{"".join(letters)}</h1>
+<h1 aria-label="{NAME}">{" ".join(letters)}</h1>
 <p>{esc(u["bio"])}</p>
-<div class="links"><a href="{KAGGLE}">Kaggle</a><a href="{LINKEDIN}">LinkedIn</a></div>
+<div class="links"><a href="{KAGGLE}">Kaggle</a> <a href="{LINKEDIN}">LinkedIn</a></div>
 </div>
 <svg id="climb" aria-hidden="true"><path id="land" fill="var(--bg)"/><path id="ridge" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle id="halo" r="20" fill="#ffd60a" opacity=".3"/><circle id="dot" r="9" fill="#ffd60a"/></svg>
-<div id="tag"><b>{data["rank"]}</b><span>{u["rank"]}</span></div>
+<div id="tag"><b>{data["rank"]}</b> <span>{u["rank"]}</span></div>
 </header>
 <main id="work" class="in">
 <div class="top"><h2>{u["work"]}<sup>{len(items)}</sup></h2><div id="filters" hidden>{chips}</div></div>
@@ -243,7 +243,7 @@ def project(data, i, lang):
     figs = "".join(figure(n, up, f, k, lang) for k, f in enumerate(filter(None, [n.get("cover"), *n.get("more", [])]), 1))
     switch = f'<a class="lang" href="{up}{path(slug, other(lang))}" hreflang="{other(lang)}" lang="{other(lang)}">{u["other"]}</a>' if both else ""
     body = f'''<div class="bar"><div class="in">
-<nav><a href="{up}{back}">{NAME}</a><a href="{up}{back}#work">{u["work"]}</a>{switch}</nav>
+<nav><a href="{up}{back}">{NAME}</a> <a href="{up}{back}#work">{u["work"]}</a> {switch}</nav>
 <div class="lead"><h1>{esc(t)}</h1><p>{esc(say)}</p></div>
 </div></div>
 <main class="in">
