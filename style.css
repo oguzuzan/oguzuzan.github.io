@@ -13,7 +13,6 @@ header{position:relative;background:var(--blue);color:#fff;height:100svh;min-hei
 nav{position:relative;z-index:2;display:flex;align-items:center;gap:26px;padding-block:16px;font-weight:600}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 78%/0 2px no-repeat;transition:background-size .3s}
 nav a:hover{background-size:100% 2px}
-nav .lang{margin-left:auto}
 .intro{position:relative;z-index:2;padding-top:clamp(18px,5vh,56px);pointer-events:none}
 .intro a{pointer-events:auto}
 h1{font-size:clamp(58px,9.4vw,138px);margin-left:-.04em}
@@ -35,7 +34,7 @@ h1 i{display:inline-block;font-style:normal;animation:up .9s cubic-bezier(.2,.9,
 
 .top{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:end;justify-content:space-between;padding-top:clamp(56px,8vw,110px)}
 h2{font-size:clamp(44px,6.4vw,88px)}
-h2 sup{font-size:.3em;letter-spacing:0;font-weight:700;color:light-dark(var(--blue),#8fa2ff);vertical-align:top;position:relative;top:.35em;margin-left:.3em}
+h2[data-n]::after{content:attr(data-n);font-size:.3em;letter-spacing:0;font-weight:700;color:light-dark(var(--blue),#8fa2ff);vertical-align:top;position:relative;top:.35em;margin-left:.3em}
 #filters{display:flex;flex-wrap:wrap;gap:8px}
 #filters button{min-height:44px;padding:0 17px;border-radius:99px;border:1.5px solid var(--line);background:none;font-weight:600;transition:border-color .2s}
 #filters button:hover{border-color:currentColor}

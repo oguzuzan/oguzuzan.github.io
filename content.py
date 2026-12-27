@@ -1,4 +1,4 @@
-"""Hand-written details per notebook, in English (Turkish is in content_tr.py). Anything not listed here is still published automatically
+"""Hand-written details per notebook. Anything not listed here is still published automatically
 with its Kaggle title, the opening lines of the notebook, its own charts and an animated drawing for its group.
 
 big    1, 2, 3... = shown large at the top        group  vision language tabular experiment
@@ -94,4 +94,32 @@ P = {
 "breast-cancer-diagnosis-pipeline-rbf-svm-xai": dict(group="tabular", cover=21, more=[4, 24],
  text=["Benign or malignant?", "Cell measurements alone are enough to tell most tumours apart.", "39 of 42 cancers found, no false alarms",
   "Classifies breast tumours from measurements of their cell nuclei. An SVM found 39 of the 42 malignant tumours in the test set without a single false alarm. A missed cancer is worse than a false alarm, so I also looked at lower thresholds: at 0.3 it misses one and raises two false alarms. For education only, not for clinical use."]),
+}
+
+# What people type into Google. Used in the page title and as a heading on the project page
+TOPIC = {
+"nasa-jet-engine-c-mapss-remaining-useful-life-rul": "NASA C-MAPSS RUL prediction",
+"sn9-optical-sar-registration-eda-baselines": "SAR image registration",
+"brain-hemorrhage-detection-seg-u-net": "U-Net segmentation",
+"gta-vi-hype-vs-stock-causal-inference": "Causal inference in Python",
+"growing-neural-cellular-automata-self-healing": "Neural cellular automata in PyTorch",
+"deepfake-voice-detection-leakage-aware": "Deepfake audio detection",
+"teaching-a-robot-to-run-then-injuring-it": "Reinforcement learning",
+"ted-talks-why-do-some-go-viral": "TED Talks data analysis",
+"why-do-employees-leave-eda-lightgbm-s6e12": "Employee attrition prediction",
+"satellite-ship-detection": "Satellite ship detection",
+"predicting-credit-card-fraud-ps-s6e11": "EDA and gradient boosting",
+"bitcoin-anti-money-laundering-eda-graph-drift": "Anti-money laundering with ML",
+"sms-spam-detection-end-to-end-ml-pipeline": "SMS spam detection in Python",
+"rag-based-q-a-for-apple-devices": "RAG with ChromaDB and Gemini",
+"image-generation-with-keras-stable-diffusion": "Stable Diffusion with Keras",
+"multioutput-prediction-for-powerlifting-lifts": "Powerlifting prediction",
+"s4e10-loan-approval-prediction-lightautoml": "Loan approval prediction",
+"ad-click-prediction": "Ad click prediction with XGBoost",
+"home-equity-loan-prediction": "Loan default prediction",
+"house-price-prediction": "House price prediction",
+"titanic-survival-prediction": "Titanic survival prediction",
+"human-vs-ai-text-classifier-nlp": "AI text detection",
+"student-performance": "Student performance prediction",
+"breast-cancer-diagnosis-pipeline-rbf-svm-xai": "Breast cancer classification",
 }
