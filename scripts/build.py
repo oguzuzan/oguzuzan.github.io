@@ -181,7 +181,8 @@ def home(data):
         letters.append(f'<span aria-hidden="true">{s}</span>')
     cards = "".join(card(n, "", i, n["big"] < 99) for i, n in enumerate(items))
     chips = "".join(f'<button type="button" data-f="{g}" aria-pressed="{"true" if g == "all" else "false"}">{U[g]}</button>' for g in ["all", "vision", "language", "tabular", "experiment"])
-    rank = json.dumps({"history": data["history"], "label": U["rank"], "locale": U["locale"]}, ensure_ascii=False)
+    label = f'of {data["of"]:,} in Kaggle notebooks' if data.get("of") else U["rank"]
+    rank = json.dumps({"history": data["history"], "label": label, "locale": U["locale"]}, ensure_ascii=False)
     body = f'''<header id="hero">
 <div class="in"><nav><a href="#work">{U["work"]}</a> <a href="#contact">{U["contact"]}</a></nav></div>
 <div class="in intro">
@@ -190,7 +191,7 @@ def home(data):
 <div class="links" data-nosnippet><a href="{KAGGLE}">Kaggle</a> <a href="{LINKEDIN}">LinkedIn</a></div>
 </div>
 <svg id="climb" aria-hidden="true"><path id="land" fill="var(--bg)"/><path id="ridge" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle id="halo" r="20" fill="#ffd60a" opacity=".3"/><circle id="dot" r="9" fill="#ffd60a"/></svg>
-<div id="tag" data-nosnippet><b>{data["rank"]}</b> <span>{U["rank"]}</span></div>
+<div id="tag" data-nosnippet><b>{data["rank"]}</b> <span>{label}</span></div>
 <img class="me" id="me" draggable="false" src="img/{PHOTO}.jpg" srcset="img/{PHOTO}-small.jpg 560w, img/{PHOTO}.jpg 1200w" sizes="160px" width="1200" height="1200" alt="{NAME}, {U["job"]}">
 </header>
 <main id="work" class="in">

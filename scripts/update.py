@@ -154,7 +154,8 @@ def illustrate(item, old):
 
 def main():
     IMG.mkdir(exist_ok=True)
-    old = {n["slug"]: n for n in json.loads(OUT.read_text("utf-8"))["notebooks"]} if OUT.exists() else {}
+    last = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"notebooks": []}
+    old = {n["slug"]: n for n in last["notebooks"]}
     web.open(f"{BASE}/{USER}", timeout=40).read()  # sets the anonymous session cookie
     items = notebooks()
     ranks = [[p["achievementTime"][:10], p["kernelsRanking"]]
@@ -162,6 +163,12 @@ def main():
              if p.get("kernelsRanking")]
     if not items or not ranks:
         raise RuntimeError("Kaggle returned an empty list")
+    of = last.get("of")  # how many people are in the notebook ranking
+    try:
+        of = next(s["rankOutOf"] for s in call("users.ProfileService/GetProfile", {"userName": USER})["achievementSummaries"]
+                  if s["summaryType"].endswith("_NOTEBOOKS") and s.get("rankOutOf"))
+    except Exception as e:
+        print(f"::warning::no ranking size, keeping {of}: {e!r}")
 
     def safe(item):
         try:
@@ -170,7 +177,7 @@ def main():
             print(f"::warning::no charts for {item['slug']}: {e!r}")
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(safe, items))
-    data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "rank": ranks[-1][1],
+    data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "rank": ranks[-1][1], "of": of,
             # weekly points keep the file small; the latest day is always included
             "history": ranks[-1::-7][::-1], "notebooks": items}
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
