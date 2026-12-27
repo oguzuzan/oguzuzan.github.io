@@ -24,6 +24,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow beautifulsoup4
       - run: python scripts/update.py
+      - run: python scripts/share.py || echo "::warning::link preview pictures not drawn"
       - name: Save new data
         run: |
           git config user.name "github-actions[bot]"

@@ -20,6 +20,12 @@ if(bar){bar.hidden=false;let filter='all';
  bar.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.f===filter)return;filter=b.dataset.f;document.startViewTransition&&!still?document.startViewTransition(show):show()};
 }
 
+/* contact form: sent in place; without JavaScript it posts normally */
+const mail=$('mail');
+if(mail)mail.onsubmit=async e=>{e.preventDefault();const b=mail.querySelector('button'),p=mail.querySelector('[role=status]'),d=mail.dataset;b.disabled=true;p.textContent=d.wait;
+ let ok=false;try{const r=await fetch(mail.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(mail)))});ok=r.ok&&(await r.json()).success}catch{}
+ p.textContent=ok?d.ok:d.no;b.disabled=false;if(ok)mail.reset()};
+
 /* hero: the real notebook rank history */
 const data=$('rank');
 if(data){const K=JSON.parse(data.textContent);

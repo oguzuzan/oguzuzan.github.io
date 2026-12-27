@@ -1,4 +1,4 @@
-"""Hand-written details per notebook. Anything not listed here is still published automatically
+"""Hand-written details per notebook, in English (Turkish is in content_tr.py). Anything not listed here is still published automatically
 with its Kaggle title, the opening lines of the notebook, its own charts and an animated drawing for its group.
 
 big    1, 2, 3... = shown large at the top        group  vision language tabular experiment
@@ -11,6 +11,9 @@ BIO = "I’m a data scientist based in Warsaw. I build machine learning projects
 
 # Google Search Console ownership code. Keep it here, or the site loses its verified status.
 GOOGLE_VERIFICATION = "7DmFDHlLJ-QXVhw5Hz1QP_FOfVd2adiOCRtC9ad3N_w"
+
+# Contact form: access key from https://web3forms.com. It is meant to be public. Empty = no form on the site.
+FORM_KEY = ""
 
 row = lambda f, y0, y1, xs, w: [[f, x, y0, x + w, y1] for x in xs]
 P = {
