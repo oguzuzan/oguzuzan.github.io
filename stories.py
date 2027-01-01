@@ -1,9 +1,12 @@
 """The longer read under the charts on each project page. Every figure comes from the notebook itself.
 A notebook that is not listed here simply has no story section.
 
+WRITTEN  when these texts last changed: shown as "Updated" on the page
 STORY    slug: [(heading, paragraph), ...]
 ARTICLE  slug: address of the full article on Medium
 """
+WRITTEN = "2027-01-01"
+
 ARTICLE = {
 "brain-hemorrhage-detection-seg-u-net": "https://medium.com/@oguzenveruzan/brain-ct-hemorrhage-detection-segmentation-75b50e33bdfc",
 "growing-neural-cellular-automata-self-healing": "https://medium.com/@oguzenveruzan/neural-cellular-automata-self-healing-236f3e6905a1",

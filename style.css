@@ -120,5 +120,6 @@ footer p{font-size:15px}
 .story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,5vw,64px) 60px;padding-bottom:clamp(56px,8vw,110px)}
 .story h2{font-size:clamp(24px,2.2vw,32px);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
 .story p{font-size:clamp(17px,1.5vw,20px);line-height:1.6;max-width:62ch}
+.lead .by{font-size:15px;line-height:1.7;margin-top:18px;font-weight:600}.by span{display:block;font-weight:400}.by a{color:inherit}
 @media(max-width:760px){.lead,.body,.story{grid-template-columns:minmax(0,1fr)}.story{row-gap:14px}.story div+h2{margin-top:26px}}
 @media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important;scroll-behavior:auto!important}}

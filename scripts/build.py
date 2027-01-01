@@ -6,7 +6,7 @@ from datetime import date
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from content import P, BIO, GOOGLE_VERIFICATION, FORM_KEY, INDEXNOW_KEY, TOPIC
-from stories import STORY, ARTICLE
+from stories import STORY, ARTICLE, WRITTEN
 from scenes import scene, CSS
 from PIL import Image, ImageDraw
 
@@ -64,6 +64,7 @@ def load():
         about = n.get("about", "")
         auto = [clean(n["title"]), about[:120].rsplit(" ", 1)[0] + "…" if len(about) > 120 else about, "", about]
         n["text"], n["topic"] = c.get("text", auto), TOPIC.get(n["slug"], "")
+        n["changed"] = max(n["updated"], WRITTEN) if n["slug"] in STORY else n["updated"]
         n["share"] = share(n["slug"])
         n["fresh"] = (now - date.fromisoformat(n["created"])).days < 30
     data["notebooks"].sort(key=lambda n: n["created"], reverse=True)
@@ -98,8 +99,9 @@ def facts(n):
 path = lambda slug="": f"projects/{slug}/" if slug else ""
 
 
-def page(slug, title, desc, body, ld, image, home=False):
+def page(slug, title, desc, body, ld, image, home=False, dates=None):
     here, up = path(slug), "../" * path(slug).count("/")
+    stamps = "".join(f'<meta property="article:{k}" content="{v}">\n' for k, v in zip(["published_time", "modified_time", "author"], [*dates, f"{SITE}/"])) if dates else ""
     verify = f'<meta name="google-site-verification" content="{esc(GOOGLE_VERIFICATION)}">\n' if GOOGLE_VERIFICATION and home else ""
     ld = json.dumps(ld, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
     out = f'''<!DOCTYPE html>
@@ -109,13 +111,13 @@ def page(slug, title, desc, body, ld, image, home=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="author" content="{NAME}">
+<meta name="author" content="{LOCAL}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 {verify}<link rel="canonical" href="{SITE}/{here}">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:locale" content="en_GB">
 <meta property="og:type" content="{'website' if home else 'article'}">
-<meta property="og:title" content="{esc(title)}">
+{stamps}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE}/{here}">
 <meta property="og:image" content="{SITE}/img/{image}">
@@ -229,6 +231,12 @@ def near(items, n):
     return sorted(ring, key=lambda m: m["group"] != n["group"])[:3]
 
 
+def byline(n, up):
+    when = lambda iso: f'<time datetime="{iso}">{day(iso)}</time>'
+    later = f' <span>Updated {when(n["changed"])}</span>' if n["changed"] != n["created"] else ""
+    return f'<p class="by">By <a rel="author" href="{up}">{LOCAL}</a> <span>Published {when(n["created"])}</span>{later}</p>'
+
+
 def story(slug):
     if slug not in STORY:
         return ""
@@ -245,7 +253,7 @@ def project(data, i):
     figs = "".join(figure(n, up, f, k) for k, f in enumerate(filter(None, [n.get("cover"), *n.get("more", [])]), 1))
     body = f'''<div class="bar"><div class="in">
 <nav><a href="{up}">{NAME}</a> <a href="{up}#work">{U["work"]}</a></nav>
-<div class="lead"><h1>{esc(t)}</h1><p>{esc(say)}</p></div>
+<div class="lead"><h1>{esc(t)}</h1><div><p>{esc(say)}</p>{byline(n, up)}</div></div>
 </div></div>
 <main class="in">
 <div class="shot">{cover(n).replace("%s", "")}</div>
@@ -259,12 +267,12 @@ def project(data, i):
 {footer()}'''
     desc = text if len(text) <= 158 else text[:157].rsplit(" ", 1)[0].rstrip(".,") + "…"
     title = " ".join([t if t[-1] in "?!" else t + ":", topic]) if topic else t
-    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": say or desc, "inLanguage": "en", "datePublished": n["created"], "dateModified": n["updated"],
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": say or desc, "inLanguage": "en", "datePublished": n["created"], "dateModified": n["changed"],
            "mainEntityOfPage": f"{SITE}/{path(slug)}", "image": [picture(n, f, title) for f in pictures(n)], "author": PERSON, "publisher": PERSON, **({"about": topic, "keywords": topic} if topic else {}),
            "isBasedOn": f"https://www.kaggle.com/code/oguzuzan/{slug}"},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": NAME, "item": f"{SITE}/"}, {"@type": "ListItem", "position": 2, "name": t}]}]
-    page(slug, title, desc, body, ld, n["share"])
+    page(slug, title, desc, body, ld, n["share"], dates=(n["created"], n["changed"]))
 
 
 def icons():
@@ -303,11 +311,11 @@ def moved(slug):
 
 def summary(data):
     """plain text overview for AI assistants (https://llmstxt.org)"""
-    lines = "".join(f"- [{n['text'][0]}]({SITE}/{path(n['slug'])}): {' '.join(filter(None, [n['topic'] and n['topic'] + '.', n['text'][1], n['text'][2] and 'Result: ' + n['text'][2] + '.']))}\n" for n in data["notebooks"])
+    lines = "".join(f"- [{n['text'][0]}]({SITE}/{path(n['slug'])}): {' '.join(filter(None, [n['topic'] and n['topic'] + '.', n['text'][1], n['text'][2] and 'Result: ' + n['text'][2] + '.']))} Published {day(n['created'])}.\n" for n in data["notebooks"])
     size = f" of {data['of']:,}" if data.get("of") else ""
     return f"""# {NAME}
 
-> {NAME} ({LOCAL}) is a data scientist based in Warsaw, Poland. This is the portfolio of {len(data['notebooks'])} machine learning projects published on Kaggle.
+> {NAME} ({LOCAL}) is a data scientist based in Warsaw, Poland. This is the portfolio of {len(data['notebooks'])} machine learning projects published on Kaggle. All of them were written by {LOCAL}.
 
 Kaggle notebook rank: {data['rank']}{size} (on {day(data['updated'])}).
 
