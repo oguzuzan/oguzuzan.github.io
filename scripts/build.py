@@ -5,7 +5,7 @@ from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
-from content import P, BIO, GOOGLE_VERIFICATION, FORM_KEY, TOPIC
+from content import P, BIO, GOOGLE_VERIFICATION, FORM_KEY, INDEXNOW_KEY, TOPIC
 from scenes import scene, CSS
 from PIL import Image, ImageDraw
 
@@ -23,7 +23,7 @@ U = dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle no
     months="January February March April May June July August September October November December".split())
 VER = hashlib.md5(((ROOT / "app.js").read_text("utf-8") + (ROOT / "style.css").read_text("utf-8") + CSS).encode()).hexdigest()[:8]  # makes browsers fetch changed files
 CHANGED = "2027-01-01"  # last change to the text or markup of all pages: tells Google to read them again
-PERSON = {"@type": "Person", "@id": f"{SITE}/#person", "name": NAME, "givenName": "Oguz Enver", "familyName": "Uzan", "alternateName": ["Oğuz Enver Uzan", "Oğuz Uzan", "Oguz Uzan", "Enver Uzan"], "jobTitle": "Data Scientist", "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
+PERSON = {"@type": "Person", "@id": f"{SITE}/#person", "name": NAME, "givenName": "Oguz Enver", "familyName": "Uzan", "alternateName": ["Oğuz Enver Uzan", "Oğuz Uzan", "Oguz Uzan", "Enver Uzan"], "jobTitle": "Data Scientist", "knowsAbout": ["Data science", "Machine learning", "Deep learning", "Computer vision", "Natural language processing", "Time series", "Python"], "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
           "address": {"@type": "PostalAddress", "addressLocality": "Warsaw", "addressCountry": "PL"}, "sameAs": [KAGGLE, LINKEDIN, MEDIUM]}
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -252,7 +252,7 @@ def project(data, i):
     desc = text if len(text) <= 158 else text[:157].rsplit(" ", 1)[0].rstrip(".,") + "…"
     title = " ".join([t if t[-1] in "?!" else t + ":", topic]) if topic else t
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": say or desc, "inLanguage": "en", "datePublished": n["created"], "dateModified": n["updated"],
-           "mainEntityOfPage": f"{SITE}/{path(slug)}", "image": [picture(n, f, title) for f in pictures(n)], "author": PERSON, "publisher": PERSON,
+           "mainEntityOfPage": f"{SITE}/{path(slug)}", "image": [picture(n, f, title) for f in pictures(n)], "author": PERSON, "publisher": PERSON, **({"about": topic, "keywords": topic} if topic else {}),
            "isBasedOn": f"https://www.kaggle.com/code/oguzuzan/{slug}"},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": NAME, "item": f"{SITE}/"}, {"@type": "ListItem", "position": 2, "name": t}]}]
@@ -293,6 +293,28 @@ def moved(slug):
 ''', encoding="utf-8", newline="\n")
 
 
+def summary(data):
+    """plain text overview for AI assistants (https://llmstxt.org)"""
+    lines = "".join(f"- [{n['text'][0]}]({SITE}/{path(n['slug'])}): {' '.join(filter(None, [n['topic'] and n['topic'] + '.', n['text'][1], n['text'][2] and 'Result: ' + n['text'][2] + '.']))}\n" for n in data["notebooks"])
+    size = f" of {data['of']:,}" if data.get("of") else ""
+    return f"""# {NAME}
+
+> {NAME} ({LOCAL}) is a data scientist based in Warsaw, Poland. This is the portfolio of {len(data['notebooks'])} machine learning projects published on Kaggle.
+
+Kaggle notebook rank: {data['rank']}{size} (on {day(data['updated'])}).
+
+## Projects
+
+{lines}
+## Profiles
+
+- [Kaggle]({KAGGLE})
+- [LinkedIn]({LINKEDIN})
+- [Medium]({MEDIUM})
+- [Contact form]({SITE}/#contact)
+"""
+
+
 def main():
     data = load()
     if OUT.exists():
@@ -309,6 +331,8 @@ def main():
         project(data, i)
         rows += f"<url><loc>{SITE}/{path(n['slug'])}</loc><lastmod>{max(n['updated'], CHANGED)}</lastmod>{''.join(f'<image:image><image:loc>{SITE}/img/{f}</image:loc></image:image>' for f in pictures(n))}</url>\n"
         moved(n["slug"])
+    (OUT / "llms.txt").write_text(summary(data), encoding="utf-8", newline="\n")
+    (OUT / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     (OUT / "404.html").write_text(LOST, encoding="utf-8", newline="\n")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + rows + "</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/moved.xml\n")

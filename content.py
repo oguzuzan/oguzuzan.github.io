@@ -17,6 +17,9 @@ FORM_KEY = "131770c8-0637-44a2-a9ac-968a42bce410"
 
 row = lambda f, y0, y1, xs, w: [[f, x, y0, x + w, y1] for x in xs]
 P = {
+"what-makes-a-stay-pricey-s7e1": dict(group="tabular",
+ text=["What makes a stay pricey?", "Around 190,000 listings from 10 European cities, and what moves their price.", "",
+  "Predicts rental prices from around 190,000 listings in 10 European cities. I first looked at what moves the price, then trained a LightGBM model."]),
 "nasa-jet-engine-c-mapss-remaining-useful-life-rul": dict(big=1, group="tabular", cover=3, more=[21, 18],
  text=["How long will a jet engine last?", "Reads engine sensors as they drift and predicts how many flights are left before failure.", "18.7 mean RMSE, ahead of every deep learning model",
   "An engine wears out slowly, and its sensors show it before it fails. This project predicts the remaining useful life of simulated jet engines on NASA’s four C-MAPSS datasets. I compared classical models with CNN-LSTM, GRU, TCN and Transformer networks under the same rules. Tuned gradient boosting had the lowest average error, and sensor features measured against each engine’s own baseline made the biggest difference."]),
@@ -96,8 +99,12 @@ P = {
   "Classifies breast tumours from measurements of their cell nuclei. An SVM found 39 of the 42 malignant tumours in the test set without a single false alarm. A missed cancer is worse than a false alarm, so I also looked at lower thresholds: at 0.3 it misses one and raises two false alarms. For education only, not for clinical use."]),
 }
 
+# Lets the site tell Bing and others about new pages (https://www.indexnow.org). Public by design: it is served at /<key>.txt
+INDEXNOW_KEY = "94293a0bd93e576a26a311be2318dfe7"
+
 # What people type into Google. Used in the page title and as a heading on the project page
 TOPIC = {
+"what-makes-a-stay-pricey-s7e1": "Rental price prediction with LightGBM",
 "nasa-jet-engine-c-mapss-remaining-useful-life-rul": "NASA C-MAPSS RUL prediction",
 "sn9-optical-sar-registration-eda-baselines": "SAR image registration",
 "brain-hemorrhage-detection-seg-u-net": "U-Net segmentation",

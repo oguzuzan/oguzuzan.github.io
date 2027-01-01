@@ -8,6 +8,7 @@ A GitHub Action runs every day: it reads the public Kaggle profile, adds new not
 - `scripts/share.py`: link preview pictures
 - `scripts/scenes.py`: animated project drawings
 - `scripts/update.py`: fetches notebooks, charts and rank from Kaggle
+- `scripts/notify.py`: tells Bing about new and changed pages
 - `scripts/build.py`: builds the pages into `_site/`
 
 Run locally:
