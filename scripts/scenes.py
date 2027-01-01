@@ -371,3 +371,10 @@ CSS = """
 """ + "".join(f".{k}{{animation-name:{k};animation-timing-function:{t}}}@keyframes {k}{{{f}}}\n" for k, (f, t) in MOVES.items()) + """.glitch{animation-timing-function:steps(3)}
 .late{animation-name:late}@keyframes late{0%{translate:var(--x) 0}55%,92%{translate:0 0;opacity:1}96%{translate:0 0;opacity:0}97%{translate:var(--x) 0;opacity:0}100%{translate:var(--x) 0;opacity:1}}
 """
+
+
+def standalone(slug, group):
+    """the same moving drawing as a file of its own"""
+    _, svg = scene(slug, group)
+    style = CSS.replace("&", "&amp;").replace("<", "&lt;") + "svg{font-family:'Schibsted Grotesk','Segoe UI',Arial,sans-serif}@media(prefers-reduced-motion:reduce){.a{animation:none!important}}"
+    return svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(">", f"><style>{style}</style>", 1)

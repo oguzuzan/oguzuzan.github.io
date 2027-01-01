@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from content import P, BIO, GOOGLE_VERIFICATION, FORM_KEY, INDEXNOW_KEY, TOPIC
 from stories import STORY, ARTICLE, WRITTEN
-from scenes import scene, CSS
+from scenes import scene, standalone, CSS
 from PIL import Image, ImageDraw
 
 SITE = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith("http") else "http://localhost:8123").rstrip("/")
@@ -80,6 +80,16 @@ def size(name):
 def cover(n):
     bg, svg = scene(n["slug"], n["group"])
     return f'<div class="cover" style="--mat:{bg}">{svg}%s</div>'
+
+
+def shot(n, up):
+    """the drawing on the project page: a real picture that Google Images can index. Browsers take the sharp SVG, crawlers the GIF"""
+    gif = f"motion/{n['slug']}.gif"
+    if not (ROOT / "img" / gif).exists():  # until scripts/motion.py has drawn it
+        return cover(n).replace("%s", "")
+    (OUT / "img" / f"motion/{n['slug']}.svg").write_text(standalone(n["slug"], n["group"]), encoding="utf-8", newline="\n")
+    return (f'<div class="cover" style="--mat:{scene(n["slug"], n["group"])[0]}"><picture><source type="image/svg+xml" srcset="{up}img/motion/{n["slug"]}.svg?{VER}">'
+            f'<img class="scene" src="{up}img/{gif}" {size(gif)} alt="{esc(n["topic"] or n["text"][0])}, animated drawing by {NAME}"></picture></div>')
 
 
 def figure(n, up, f, k):
@@ -214,12 +224,13 @@ def home(data):
 
 
 def pictures(n):
-    return list(dict.fromkeys(filter(None, [n["share"], n.get("cover"), *n.get("more", [])])))
+    gif = f"motion/{n['slug']}.gif"
+    return list(dict.fromkeys(filter(None, [n["share"], gif if (ROOT / "img" / gif).exists() else "", n.get("cover"), *n.get("more", [])])))
 
 
 def picture(n, f, title):
     """tells Google Images what a picture shows and whose it is"""
-    url, mine = f"{SITE}/img/{f}", not n["credit"] or f == n["share"]
+    url, mine = f"{SITE}/img/{f}", not n["credit"] or f.startswith(("share/", "motion/"))
     return {"@type": "ImageObject", "url": url, "contentUrl": url, "caption": title, "creditText": NAME if mine else n["credit"],
             **({"creator": {"@type": "Person", "@id": PERSON["@id"], "name": NAME}} if mine else {})}
 
@@ -256,7 +267,7 @@ def project(data, i):
 <div class="lead"><h1>{esc(t)}</h1><div><p>{esc(say)}</p>{byline(n, up)}</div></div>
 </div></div>
 <main class="in">
-<div class="shot">{cover(n).replace("%s", "")}</div>
+<div class="shot">{shot(n, up)}</div>
 <div class="body"><div>{f"<strong>{esc(res)}</strong>" if res else ""}<p class="meta">{esc(facts(n))}</p></div>
 <div>{f"<h2>{esc(topic)}</h2>" if topic else ""}<p>{esc(text)}</p>{f'<p class="meta">{esc(n["credit"])}</p>' if n["credit"] else ""}<a class="go" href="https://www.kaggle.com/code/oguzuzan/{slug}">{U["open"]}</a></div></div>
 {f'<div class="figs">{figs}</div>' if figs else ""}
