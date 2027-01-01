@@ -6,6 +6,7 @@ from datetime import date
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from content import P, BIO, GOOGLE_VERIFICATION, FORM_KEY, INDEXNOW_KEY, TOPIC
+from stories import STORY, ARTICLE
 from scenes import scene, CSS
 from PIL import Image, ImageDraw
 
@@ -16,7 +17,7 @@ LOCAL = "Oğuz Enver Uzan"  # Turkish spelling, so that searches with ğ find th
 PHOTO = "oguz-enver-uzan"  # img/oguz-enver-uzan.jpg and -small.jpg
 KAGGLE, LINKEDIN, MEDIUM = "https://www.kaggle.com/oguzuzan", "https://www.linkedin.com/in/oguzenveruzan/", "https://medium.com/@oguzenveruzan"
 U = dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle notebook rank", score="Kaggle score", new="New", job="data scientist in Warsaw", near="Similar projects",
-    fresh="Projects and rank come from Kaggle. Last updated", open="Read the notebook on Kaggle", chart="Chart from the project notebook", locale="en-GB",
+    fresh="Projects and rank come from Kaggle. Last updated", open="Read the notebook on Kaggle", article="Read the full article on Medium", chart="Chart from the project notebook", locale="en-GB",
     all="All", vision="Vision", language="Language and audio", tabular="Tabular", experiment="Experiments",
     name="Your name", mail="Your email", msg="Message", send="Send message", sending="Sending…", sent="Thanks, your message is on its way. I’ll reply by email.",
     fail="That didn’t go through. Please try again, or write to me on LinkedIn.", note="Messages reach me through Web3Forms.",
@@ -228,6 +229,13 @@ def near(items, n):
     return sorted(ring, key=lambda m: m["group"] != n["group"])[:3]
 
 
+def story(slug):
+    if slug not in STORY:
+        return ""
+    more = f'<a class="go" href="{ARTICLE[slug]}">{U["article"]}</a>' if slug in ARTICLE else ""
+    return '<section class="story">\n' + "".join(f"<h2>{esc(h)}</h2><div><p>{esc(p)}</p>{more if i == len(STORY[slug]) else ''}</div>\n" for i, (h, p) in enumerate(STORY[slug], 1)) + "</section>\n"
+
+
 def project(data, i):
     items = data["notebooks"]
     n, prev, nxt = items[i], items[i - 1], items[(i + 1) % len(items)]
@@ -244,7 +252,7 @@ def project(data, i):
 <div class="body"><div>{f"<strong>{esc(res)}</strong>" if res else ""}<p class="meta">{esc(facts(n))}</p></div>
 <div>{f"<h2>{esc(topic)}</h2>" if topic else ""}<p>{esc(text)}</p>{f'<p class="meta">{esc(n["credit"])}</p>' if n["credit"] else ""}<a class="go" href="https://www.kaggle.com/code/oguzuzan/{slug}">{U["open"]}</a></div></div>
 {f'<div class="figs">{figs}</div>' if figs else ""}
-<section class="near"><h2>{U["near"]}</h2><div class="row">
+{story(slug)}<section class="near"><h2>{U["near"]}</h2><div class="row">
 {"".join(card(m, up) for m in near(items, n))}</div></section>
 <div class="next">{link(prev)}{link(nxt)}</div>
 </main>

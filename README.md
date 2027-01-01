@@ -5,6 +5,7 @@ Personal site showing my Kaggle notebooks: https://oguzenveruzan.com/
 A GitHub Action runs every day: it reads the public Kaggle profile, adds new notebooks, updates the notebook rank and publishes the site.
 
 - `content.py`: titles, descriptions and search topics
+- `stories.py`: the longer text on each project page
 - `scripts/share.py`: link preview pictures
 - `scripts/scenes.py`: animated project drawings
 - `scripts/update.py`: fetches notebooks, charts and rank from Kaggle
