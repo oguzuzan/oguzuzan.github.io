@@ -18,8 +18,8 @@ FORM_KEY = "131770c8-0637-44a2-a9ac-968a42bce410"
 row = lambda f, y0, y1, xs, w: [[f, x, y0, x + w, y1] for x in xs]
 P = {
 "what-makes-a-stay-pricey-s7e1": dict(group="tabular",
- text=["What makes a stay pricey?", "Around 190,000 listings from 10 European cities, and what moves their price.", "",
-  "Predicts rental prices from around 190,000 listings in 10 European cities. I first looked at what moves the price, then trained a LightGBM model."]),
+ text=["What makes a stay pricey?", "Around 190,000 listings from 10 European cities, and what moves their price.", "The priciest 1% account for 37% of the price variance",
+  "Predicts rental prices from around 190,000 listings in 10 European cities. Most places cost between 100 and 400, but a few cost thousands. I first looked at what moves the price, then trained a LightGBM model."]),
 "nasa-jet-engine-c-mapss-remaining-useful-life-rul": dict(big=1, group="tabular", cover=3, more=[21, 18],
  text=["How long will a jet engine last?", "Reads engine sensors as they drift and predicts how many flights are left before failure.", "18.7 mean RMSE, ahead of every deep learning model",
   "An engine wears out slowly, and its sensors show it before it fails. This project predicts the remaining useful life of simulated jet engines on NASA’s four C-MAPSS datasets. I compared classical models with CNN-LSTM, GRU, TCN and Transformer networks under the same rules. Tuned gradient boosting had the lowest average error, and sensor features measured against each engine’s own baseline made the biggest difference."]),

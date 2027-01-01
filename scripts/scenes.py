@@ -232,6 +232,18 @@ def houses():
     return "#7fd6c2", rect(-60, 252, 520, 80, INK) + s + draw("M36 164L120 128L200 92L330 46", BLUE, 9, t=7, d=.8) + at(330, 46, a("pop", path("M-24 -7L6 -9L-1 21", "none", BLUE, 9), t=7, d=2.6))
 
 
+def stay():
+    lit = lambda x, y, d: a("blink", rect(x, y, 6, 8, SUN, 1), t=5, d=d)
+    town = "".join(path(f"M{x} 128V{y}L{x + w / 2} {y - 14}L{x + w} {y}V128Z", c) for x, y, w, c in [(92, 102, 26, "#33449c"), (118, 90, 24, "#4a5cc0"), (142, 106, 24, "#33449c"), (166, 94, 26, "#4a5cc0")])
+    window = rect(84, 46, 116, 90, W, 10) + rect(92, 54, 100, 74, INK, 4) + circ(112, 72, 9, SUN) + town + lit(102, 108, 0) + lit(127, 98, -1.6) + lit(127, 113, -3.1) + lit(151, 112, -2.3) + lit(176, 101, -.8) + lit(176, 115, -4)
+    sleeper = rect(70, 178, 82, 26, PALE, 13) + circ(116, 172, 18, "#ffd9b0") + path("M98 172A18 18 0 0 1 128 158C118 164 108 164 98 172Z", INK) + path("M120 173Q124 177 128 173", "none", INK, 3)
+    bed = rect(52, 146, 14, 100, INK, 7) + rect(60, 198, 288, 26, W, 8) + sleeper + path("M136 212C136 180 156 168 186 168H316C338 168 346 182 346 212Z", BLUE) + path("M136 212C136 180 156 168 186 168H196C168 168 158 184 158 212Z", W) + rect(56, 212, 298, 16, INK, 6) + rect(342, 178, 14, 68, INK, 7)
+    zs = "".join(a("rise", text(x, y, "z", size, W), t=4, d=d) for x, y, size, d in [(152, 158, 20, 0), (170, 150, 26, -1.4), (196, 158, 18, -2.7)])
+    price = "".join(a("pop", text(x, 136, "€", 34, INK), t=6, d=d) for x, d in [(256, .4), (284, 1), (312, 1.6)])
+    tag = a("sway", path("M284 48V84", "none", W, 4) + path("M266 70H302L334 96V142Q334 150 326 150H242Q234 150 234 142V96Z", SUN) + circ(284, 86, 6, CORAL) + price, t=4, r="5deg", o="50% 0")
+    return CORAL, rect(-60, 240, 520, 130, "#d8432a") + window + bed + zs + tag + circ(284, 48, 6, W)
+
+
 def titanic():
     boat = path("M-128 0H132L106 48H-104Z", INK) + rect(-92, -20, 178, 21, W) + rect(-72, -37, 136, 18, W) + "".join(rect(-58 + i * 32, -76, 17, 40, SUN) + rect(-58 + i * 32, -76, 17, 10, INK) for i in range(4)) + "".join(circ(-82 + i * 24, 15, 4.5, SUN) for i in range(8)) + rect(-122, 27, 236, 6, CORAL)
     smoke = "".join(at(178 + i * 32, 82, a("puff", circ(0, 0, 11, "#8c9bd6"), t=4, d=-i * 1.1)) for i in range(3))
@@ -290,7 +302,7 @@ SCENES = {
  "satellite-ship-detection": ship, "predicting-credit-card-fraud-ps-s6e11": fraud, "bitcoin-anti-money-laundering-eda-graph-drift": bitcoin,
  "sms-spam-detection-end-to-end-ml-pipeline": spam, "rag-based-q-a-for-apple-devices": ask, "image-generation-with-keras-stable-diffusion": cat,
  "multioutput-prediction-for-powerlifting-lifts": lift, "s4e10-loan-approval-prediction-lightautoml": loan, "ad-click-prediction": click,
- "home-equity-loan-prediction": debt, "house-price-prediction": houses, "titanic-survival-prediction": titanic, "human-vs-ai-text-classifier-nlp": author,
+ "what-makes-a-stay-pricey-s7e1": stay, "home-equity-loan-prediction": debt, "house-price-prediction": houses, "titanic-survival-prediction": titanic, "human-vs-ai-text-classifier-nlp": author,
  "student-performance": student, "breast-cancer-diagnosis-pipeline-rbf-svm-xai": cells}
 GROUPS = {"vision": g_vision, "language": g_language, "tabular": g_tabular, "experiment": g_experiment}
 
