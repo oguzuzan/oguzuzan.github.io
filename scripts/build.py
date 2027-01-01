@@ -5,7 +5,7 @@ from datetime import date
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
-from content import P, BIO, GOOGLE_VERIFICATION, FORM_KEY, INDEXNOW_KEY, TOPIC
+from content import ABOUT, P, BIO, GOOGLE_VERIFICATION, FORM_KEY, INDEXNOW_KEY, TOPIC
 from stories import STORY, ARTICLE, WRITTEN
 from scenes import scene, standalone, CSS
 from PIL import Image, ImageDraw
@@ -24,7 +24,7 @@ U = dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle no
     months="January February March April May June July August September October November December".split())
 VER = hashlib.md5(((ROOT / "app.js").read_text("utf-8") + (ROOT / "style.css").read_text("utf-8") + CSS).encode()).hexdigest()[:8]  # makes browsers fetch changed files
 CHANGED = "2027-01-01"  # last change to the text or markup of all pages: tells Google to read them again
-PERSON = {"@type": "Person", "@id": f"{SITE}/#person", "name": NAME, "givenName": "Oguz Enver", "familyName": "Uzan", "alternateName": ["Oğuz Enver Uzan", "Oğuz Uzan", "Oguz Uzan", "Enver Uzan"], "jobTitle": "Data Scientist", "knowsAbout": ["Data science", "Machine learning", "Deep learning", "Computer vision", "Natural language processing", "Time series", "Python"], "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
+PERSON = {"@type": "Person", "@id": f"{SITE}/#person", "name": NAME, "givenName": "Oguz Enver", "familyName": "Uzan", "alternateName": ["Oğuz Enver Uzan", "Oğuz Uzan", "Oguz Uzan", "Enver Uzan"], "jobTitle": "Data Scientist", "knowsAbout": ["Data science", "Machine learning", "Deep learning", "Computer vision", "Natural language processing", "Time series", "Recommender systems", "Python", "SQL", "Apache Spark", "Hadoop", "TensorFlow"], "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
           "address": {"@type": "PostalAddress", "addressLocality": "Warsaw", "addressCountry": "PL"}, "sameAs": [KAGGLE, LINKEDIN, MEDIUM]}
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -106,7 +106,7 @@ def facts(n):
     return ", ".join(filter(None, [U[n["group"]], n["created"][:4], f'{U["score"]} {score}' if score else ""]))
 
 
-path = lambda slug="": f"projects/{slug}/" if slug else ""
+path = lambda slug="": "about/" if slug == "about" else f"projects/{slug}/" if slug else ""
 
 
 def page(slug, title, desc, body, ld, image, home=False, dates=None):
@@ -245,7 +245,7 @@ def near(items, n):
 def byline(n, up):
     when = lambda iso: f'<time datetime="{iso}">{day(iso)}</time>'
     later = f' <span>Updated {when(n["changed"])}</span>' if n["changed"] != n["created"] else ""
-    return f'<p class="by">By <a rel="author" href="{up}">{LOCAL}</a> <span>Published {when(n["created"])}</span>{later}</p>'
+    return f'<p class="by">By <a rel="author" href="{up}about/">{LOCAL}</a> <span>Published {when(n["created"])}</span>{later}</p>'
 
 
 def story(slug):
@@ -284,6 +284,25 @@ def project(data, i):
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": NAME, "item": f"{SITE}/"}, {"@type": "ListItem", "position": 2, "name": t}]}]
     page(slug, title, desc, body, ld, n["share"], dates=(n["created"], n["changed"]))
+
+
+def about():
+    say, parts = ABOUT
+    link = lambda m: f'<a href="{m[2] if m[2].startswith("http") else "../" + path(m[2])}">{m[1]}</a>'
+    rich = lambda s: re.sub(r"\[(.+?)\]\((.+?)\)", link, esc(s))
+    body = f'''<div class="bar"><div class="in">
+<nav><a href="../">{NAME}</a> <a href="../#work">{U["work"]}</a></nav>
+<div class="lead who"><div><h1>About {LOCAL}</h1><p>{esc(say)}</p></div>
+<img src="../img/{PHOTO}.jpg" srcset="../img/{PHOTO}-small.jpg 560w, ../img/{PHOTO}.jpg 1200w" sizes="(max-width:760px) 200px, 360px" width="1200" height="1200" alt="{NAME}, {U["job"]}"></div>
+</div></div>
+<main class="in">
+<section class="story">
+{"".join(f"<h2>{esc(h)}</h2><div><p>{rich(p)}</p></div>{chr(10)}" for h, p in parts)}</section>
+</main>
+{footer()}'''
+    desc = f"{LOCAL} is a data scientist in Warsaw working with Python, SQL, Spark, time series, NLP, recommender systems and deep learning."
+    ld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": f"About {LOCAL}", "url": f"{SITE}/about/", "inLanguage": "en", "dateModified": CHANGED, "mainEntity": PERSON}]
+    page("about", f"About {LOCAL}", desc, body, ld, share("home"))
 
 
 def icons():
@@ -335,6 +354,7 @@ Kaggle notebook rank: {data['rank']}{size} (on {day(data['updated'])}).
 {lines}
 ## Profiles
 
+- [About {LOCAL}]({SITE}/about/): {ABOUT[1][0][1]}
 - [Kaggle]({KAGGLE})
 - [LinkedIn]({LINKEDIN})
 - [Medium]({MEDIUM})
@@ -353,6 +373,8 @@ def main():
     icons()
     home(data)
     rows = f"<url><loc>{SITE}/</loc><lastmod>{max(data['updated'], CHANGED)}</lastmod><image:image><image:loc>{SITE}/img/{PHOTO}.jpg</image:loc></image:image></url>\n"
+    about()
+    rows += f"<url><loc>{SITE}/about/</loc><lastmod>{CHANGED}</lastmod><image:image><image:loc>{SITE}/img/{PHOTO}.jpg</image:loc></image:image></url>\n"
     moved("")
     for i, n in enumerate(data["notebooks"]):
         project(data, i)
@@ -366,7 +388,7 @@ def main():
     # old Turkish addresses, listed so that Google visits them and sees the redirect. Can go once they are out of the index
     old = "".join(f"<url><loc>{SITE}/tr/{path(slug)}</loc><lastmod>{CHANGED}</lastmod></url>\n" for slug in ["", *(n["slug"] for n in data["notebooks"])])
     (OUT / "moved.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + old + "</urlset>\n", encoding="utf-8")
-    print(f"built {len(data['notebooks']) + 1} pages for {SITE}")
+    print(f"built {len(data['notebooks']) + 2} pages for {SITE}")
 
 
 if __name__ == "__main__":

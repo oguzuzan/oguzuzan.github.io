@@ -9,6 +9,19 @@ text   title, sentence on the card, result, paragraph on the project page
 """
 BIO = "I’m a data scientist based in Warsaw. I build machine learning projects and share them on Kaggle."
 
+# About page (/about/). Not linked from the home page on purpose: project pages and the sitemap lead to it.
+# [words](slug) links to a project, [words](https://...) to another site
+ABOUT = ("I’m a data scientist based in Warsaw. I believe every dataset is hiding a story, and most of the work is finding it.", [
+ ("What I work with",
+  "I’ve spent my career with Python, SQL, Hadoop and Spark. These days I’m deep into time series, natural language processing, recommender systems and deep learning with TensorFlow."),
+ ("What I build",
+  "My projects cover many kinds of data. I have predicted [how long a jet engine will last](nasa-jet-engine-c-mapss-remaining-useful-life-rul), looked for [bleeding in brain scans](brain-hemorrhage-detection-seg-u-net), filtered [spam messages](sms-spam-detection-end-to-end-ml-pipeline) and followed [illicit bitcoin payments](bitcoin-anti-money-laundering-eda-graph-drift). Each project page shows the charts, the result and how far I would trust it."),
+ ("How I write about it",
+  "I share the parts that didn’t go as planned too. Yes, I once [paralyzed a simulated robot’s leg](teaching-a-robot-to-run-then-injuring-it) on purpose. The code for every project is on [Kaggle](https://www.kaggle.com/oguzuzan), and longer articles are on [Medium](https://medium.com/@oguzenveruzan)."),
+ ("Working together",
+  "I’m always happy to talk about projects and collaborations. The form below reaches me directly."),
+])
+
 # Google Search Console ownership code. Keep it here, or the site loses its verified status.
 GOOGLE_VERIFICATION = "7DmFDHlLJ-QXVhw5Hz1QP_FOfVd2adiOCRtC9ad3N_w"
 
