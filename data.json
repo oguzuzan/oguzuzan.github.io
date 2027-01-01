@@ -1,7 +1,7 @@
 {
  "updated": "2027-01-01",
  "rank": 701,
- "of": 56091,
+ "of": 56111,
  "history": [
   [
    "2025-01-03",
@@ -425,6 +425,22 @@
   ]
  ],
  "notebooks": [
+  {
+   "slug": "what-makes-a-stay-pricey-s7e1",
+   "title": "What Makes a Stay Pricey? | S7E1",
+   "created": "2027-01-01",
+   "updated": "2027-01-01",
+   "votes": 1,
+   "tags": [],
+   "source": "Predict Rental Price",
+   "score": 94.86,
+   "about": "Around 190k listings from 10 European cities. First a look at what moves the price, then a LightGBM model.",
+   "cover": "what-makes-a-stay-pricey-s7e1.webp",
+   "more": [
+    "what-makes-a-stay-pricey-s7e1-1.webp",
+    "what-makes-a-stay-pricey-s7e1-2.webp"
+   ]
+  },
   {
    "slug": "ted-talks-why-do-some-go-viral",
    "title": "TED Talks: Why Do Some Go Viral?",
