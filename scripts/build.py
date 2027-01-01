@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 SITE = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith("http") else "http://localhost:8123").rstrip("/")
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "_site"
 NAME = "Oguz Enver Uzan"
+LOCAL = "Oğuz Enver Uzan"  # Turkish spelling, so that searches with ğ find the site too
 PHOTO = "oguz-enver-uzan"  # img/oguz-enver-uzan.jpg and -small.jpg
 KAGGLE, LINKEDIN, MEDIUM = "https://www.kaggle.com/oguzuzan", "https://www.linkedin.com/in/oguzenveruzan/", "https://medium.com/@oguzenveruzan"
 U = dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle notebook rank", score="Kaggle score", new="New", job="data scientist in Warsaw", near="Similar projects",
@@ -21,7 +22,8 @@ U = dict(work="Projects", contact="Contact", cta="Let’s talk", rank="Kaggle no
     fail="That didn’t go through. Please try again, or write to me on LinkedIn.", note="Messages reach me through Web3Forms.",
     months="January February March April May June July August September October November December".split())
 VER = hashlib.md5(((ROOT / "app.js").read_text("utf-8") + (ROOT / "style.css").read_text("utf-8") + CSS).encode()).hexdigest()[:8]  # makes browsers fetch changed files
-PERSON = {"@type": "Person", "name": NAME, "alternateName": "Oğuz Enver Uzan", "jobTitle": "Data Scientist", "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
+CHANGED = "2027-01-01"  # last change to the text or markup of all pages: tells Google to read them again
+PERSON = {"@type": "Person", "@id": f"{SITE}/#person", "name": NAME, "givenName": "Oguz Enver", "familyName": "Uzan", "alternateName": ["Oğuz Enver Uzan", "Oğuz Uzan", "Oguz Uzan", "Enver Uzan"], "jobTitle": "Data Scientist", "url": f"{SITE}/", "image": {"@type": "ImageObject", "url": f"{SITE}/img/{PHOTO}.jpg", "contentUrl": f"{SITE}/img/{PHOTO}.jpg", "width": 1200, "height": 1200, "caption": NAME}, "description": BIO,
           "address": {"@type": "PostalAddress", "addressLocality": "Warsaw", "addressCountry": "PL"}, "sameAs": [KAGGLE, LINKEDIN, MEDIUM]}
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -159,7 +161,7 @@ def footer(extra=""):
     return f'''<footer id="contact"><div class="in">
 <h2>{U["cta"]}</h2>
 {form()}<div class="links"><a href="{LINKEDIN}">LinkedIn</a> <a href="{KAGGLE}">Kaggle</a> <a href="{MEDIUM}">Medium</a></div>
-{extra}</div></footer>'''
+<p>{LOCAL}, {U["job"]}</p>{extra}</div></footer>'''
 
 
 def card(n, up, i=None, big=False):
@@ -205,7 +207,18 @@ def home(data):
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "alternateName": ["Oğuz Enver Uzan", "oguzenveruzan.com"], "url": f"{SITE}/"},
           {"@context": "https://schema.org", "@type": "ProfilePage", "inLanguage": "en", "dateModified": data["updated"], "url": f"{SITE}/", "mainEntity": PERSON,
            "hasPart": [{"@type": "CreativeWork", "name": n["text"][0], "url": f"{SITE}/{path(n['slug'])}"} for n in items]}]
-    page("", NAME, BIO, body, ld, share("home"), home=True)
+    page("", NAME, f"{LOCAL} is a data scientist based in Warsaw. Machine learning projects with charts and results, all shared on Kaggle.", body, ld, share("home"), home=True)
+
+
+def pictures(n):
+    return list(dict.fromkeys(filter(None, [n["share"], n.get("cover"), *n.get("more", [])])))
+
+
+def picture(n, f, title):
+    """tells Google Images what a picture shows and whose it is"""
+    url, mine = f"{SITE}/img/{f}", not n["credit"] or f == n["share"]
+    return {"@type": "ImageObject", "url": url, "contentUrl": url, "caption": title, "creditText": NAME if mine else n["credit"],
+            **({"creator": {"@type": "Person", "@id": PERSON["@id"], "name": NAME}} if mine else {})}
 
 
 def near(items, n):
@@ -239,7 +252,7 @@ def project(data, i):
     desc = text if len(text) <= 158 else text[:157].rsplit(" ", 1)[0].rstrip(".,") + "…"
     title = " ".join([t if t[-1] in "?!" else t + ":", topic]) if topic else t
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": say or desc, "inLanguage": "en", "datePublished": n["created"], "dateModified": n["updated"],
-           "mainEntityOfPage": f"{SITE}/{path(slug)}", "image": [f"{SITE}/img/{f}" for f in [n["share"], n.get("cover")] if f], "author": PERSON, "publisher": PERSON,
+           "mainEntityOfPage": f"{SITE}/{path(slug)}", "image": [picture(n, f, title) for f in pictures(n)], "author": PERSON, "publisher": PERSON,
            "isBasedOn": f"https://www.kaggle.com/code/oguzuzan/{slug}"},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": NAME, "item": f"{SITE}/"}, {"@type": "ListItem", "position": 2, "name": t}]}]
@@ -290,15 +303,18 @@ def main():
     (OUT / "style.css").write_text((ROOT / "style.css").read_text("utf-8") + CSS, encoding="utf-8")
     icons()
     home(data)
-    rows = f"<url><loc>{SITE}/</loc><lastmod>{data['updated']}</lastmod><image:image><image:loc>{SITE}/img/{PHOTO}.jpg</image:loc></image:image></url>\n"
+    rows = f"<url><loc>{SITE}/</loc><lastmod>{max(data['updated'], CHANGED)}</lastmod><image:image><image:loc>{SITE}/img/{PHOTO}.jpg</image:loc></image:image></url>\n"
     moved("")
     for i, n in enumerate(data["notebooks"]):
         project(data, i)
-        rows += f"<url><loc>{SITE}/{path(n['slug'])}</loc><lastmod>{n['updated']}</lastmod></url>\n"
+        rows += f"<url><loc>{SITE}/{path(n['slug'])}</loc><lastmod>{max(n['updated'], CHANGED)}</lastmod>{''.join(f'<image:image><image:loc>{SITE}/img/{f}</image:loc></image:image>' for f in pictures(n))}</url>\n"
         moved(n["slug"])
     (OUT / "404.html").write_text(LOST, encoding="utf-8", newline="\n")
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + rows + "</urlset>\n", encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/moved.xml\n")
+    # old Turkish addresses, listed so that Google visits them and sees the redirect. Can go once they are out of the index
+    old = "".join(f"<url><loc>{SITE}/tr/{path(slug)}</loc><lastmod>{CHANGED}</lastmod></url>\n" for slug in ["", *(n["slug"] for n in data["notebooks"])])
+    (OUT / "moved.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + old + "</urlset>\n", encoding="utf-8")
     print(f"built {len(data['notebooks']) + 1} pages for {SITE}")
 
 
