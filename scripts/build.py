@@ -218,9 +218,9 @@ def home(data):
 <script type="application/json" id="rank">{rank}</script>'''
     # Google takes the site name shown above results from the WebSite entry
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "alternateName": ["Oğuz Enver Uzan", "oguzenveruzan.com"], "url": f"{SITE}/"},
-          {"@context": "https://schema.org", "@type": "ProfilePage", "inLanguage": "en", "dateModified": data["updated"], "url": f"{SITE}/", "mainEntity": PERSON,
+          {"@context": "https://schema.org", "@type": "ProfilePage", "inLanguage": "en", "dateModified": data["updated"], "url": f"{SITE}/", "primaryImageOfPage": {"@type": "ImageObject", "url": f"{SITE}/img/{share('climb')}", "width": 1200, "height": 630}, "mainEntity": PERSON,
            "hasPart": [{"@type": "CreativeWork", "name": n["text"][0], "url": f"{SITE}/{path(n['slug'])}"} for n in items]}]
-    page("", NAME, f"{LOCAL} is a data scientist based in Warsaw. Machine learning projects with charts and results, all shared on Kaggle.", body, ld, share("home"), home=True)
+    page("", NAME, f"{LOCAL} is a data scientist based in Warsaw. Machine learning projects with charts and results, all shared on Kaggle.", body, ld, share("climb"), home=True)
 
 
 def pictures(n):
@@ -301,8 +301,8 @@ def about():
 </main>
 {footer()}'''
     desc = f"{LOCAL} is a data scientist in Warsaw working with Python, SQL, Spark, time series, NLP, recommender systems and deep learning."
-    ld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": f"About {LOCAL}", "url": f"{SITE}/about/", "inLanguage": "en", "dateModified": CHANGED, "mainEntity": PERSON}]
-    page("about", f"About {LOCAL}", desc, body, ld, share("home"))
+    ld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": f"About {LOCAL}", "url": f"{SITE}/about/", "inLanguage": "en", "dateModified": CHANGED, "primaryImageOfPage": {"@type": "ImageObject", "url": f"{SITE}/img/{share('climb')}", "width": 1200, "height": 630}, "mainEntity": PERSON}]
+    page("about", f"About {LOCAL}", desc, body, ld, share("climb"))
 
 
 def icons():
